@@ -1,50 +1,220 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>ESP Web UI</title>
-
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
+  <title>Student Mobile Webapp</title>
   <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f2f2f2;
-      padding: 20px;
-      text-align: center;
-    }
+    :root{--bg:#0f1724;--card:#0b1220;--muted:#9aa4b2;--accent:#4f46e5;--glass:rgba(255,255,255,0.04)}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial}
+    body{background:linear-gradient(180deg,#071029 0%, #07172a 100%);color:#e6eef6;display:flex;align-items:flex-start;justify-content:center;padding:18px}
+    .app{width:100%;max-width:440px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);border-radius:16px;box-shadow:0 10px 30px rgba(2,6,23,0.6);overflow:hidden}
+    header{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,0.03);backdrop-filter: blur(6px)}
+    header h1{font-size:18px;margin:0}
+    .tabs{display:flex;gap:6px;padding:10px;background:var(--card)}
+    .tab{flex:1;text-align:center;padding:10px;border-radius:10px;font-weight:600;color:var(--muted);cursor:pointer}
+    .tab.active{background:linear-gradient(90deg,var(--accent),#7c3aed);color:white;box-shadow:0 6px 18px rgba(79,70,229,0.18)}
 
-    .card {
-      background: white;
-      padding: 20px;
-      border-radius: 10px;
-      width: 300px;
-      margin: auto;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-    }
+    /* Home */
+    .home{padding:16px}
+    .profile-card{display:flex;gap:12px;align-items:center;background:var(--glass);padding:14px;border-radius:12px}
+    .avatar{width:72px;height:72px;border-radius:12px;background:linear-gradient(180deg,#0b1220,#0a1a2f);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:28px;color:#fff}
+    .profile-meta{flex:1}
+    .profile-meta h2{margin:0;font-size:17px}
+    .profile-meta p{margin:6px 0 0;color:var(--muted);font-size:13px}
+    .profile-row{display:flex;gap:8px;margin-top:12px}
+    .pill{flex:1;background:rgba(255,255,255,0.03);padding:10px;border-radius:10px;text-align:center;font-size:13px}
 
-    button {
-      padding: 10px 20px;
-      margin-top: 15px;
-      border: none;
-      background: #007bff;
-      color: white;
-      border-radius: 5px;
-      cursor: pointer;
-      font-size: 16px;
-    }
+    /* Chat */
+    .chat{display:none;flex-direction:column;height:620px}
+    .chat.active{display:flex}
+    .messages{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+    .msg{max-width:78%;padding:10px;border-radius:12px;line-height:1.3}
+    .msg.user{align-self:flex-end;background:linear-gradient(90deg,#1f2937,#0f1724)}
+    .msg.ai{align-self:flex-start;background:rgba(255,255,255,0.03);color:var(--muted)}
+    .chat-input{display:flex;gap:8px;padding:12px;border-top:1px solid rgba(255,255,255,0.02);background:linear-gradient(180deg, transparent, rgba(0,0,0,0.02))}
+    .chat-input input{flex:1;padding:12px;border-radius:12px;background:transparent;border:1px solid rgba(255,255,255,0.04);color:inherit}
+    .btn{padding:10px 12px;border-radius:12px;background:linear-gradient(90deg,var(--accent),#7c3aed);border:none;color:white;font-weight:700;cursor:pointer}
+    .small{font-size:12px;padding:6px 8px;border-radius:8px}
 
-    button:hover {
-      background: #0056c7;
-    }
+    /* Utilities */
+    footer{padding:10px;text-align:center;color:var(--muted);font-size:12px}
+    @media (max-width:420px){.app{border-radius:12px}}
   </style>
-
 </head>
 <body>
+  <div class="app" id="app">
+    <header>
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="24" height="24" rx="6" fill="url(#g)"/><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#4f46e5"/></linearGradient></defs></svg>
+      <div style="flex:1">
+        <h1>Student Dashboard</h1>
+        <div style="font-size:12px;color:var(--muted)">Mobile-first webapp</div>
+      </div>
+      <button class="small" onclick="openSettings()">Settings</button>
+    </header>
 
-  <div class="card">
-    <h2>ESP8266 UI from GitHub</h2>
-    <p>This HTML file is loaded from GitHub RAW.</p>
-    <button onclick="alert('Button Clicked!')">Click Me</button>
+    <div class="tabs" role="tablist">
+      <div class="tab active" id="tab-home" onclick="switchTab('home')">Home</div>
+      <div class="tab" id="tab-chat" onclick="switchTab('chat')">AI Chat</div>
+      <div class="tab" id="tab-more" onclick="switchTab('more')">More</div>
+    </div>
+
+    <!-- HOME -->
+    <main class="home" id="home">
+      <div class="profile-card">
+        <div class="avatar" id="avatar">AB</div>
+        <div class="profile-meta">
+          <h2 id="student-name">A. B. Student</h2>
+          <p id="student-desc">Grade 10 • Section A • Roll #12</p>
+          <div class="profile-row">
+            <div class="pill">
+              <div style="font-size:11px;color:var(--muted)">Attendance</div>
+              <div style="font-weight:700">95%</div>
+            </div>
+            <div class="pill">
+              <div style="font-size:11px;color:var(--muted)">Last Exam</div>
+              <div style="font-weight:700">88%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section style="margin-top:16px">
+        <h3 style="margin:0 0 8px 0">Quick Actions</h3>
+        <div style="display:flex;gap:8px">
+          <button class="pill" onclick="showToast('Open Profile')">View Profile</button>
+          <button class="pill" onclick="showToast('Open Reports')">Reports</button>
+          <button class="pill" onclick="showToast('Open Attendance')">Attendance</button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- CHAT -->
+    <section class="chat" id="chat">
+      <div style="padding:12px;border-bottom:1px solid rgba(255,255,255,0.02);display:flex;align-items:center;gap:12px">
+        <div style="font-weight:700">AI Chat</div>
+        <div style="font-size:13px;color:var(--muted)">Ask questions about student, commands will be added later</div>
+        <div style="margin-left:auto">
+          <button class="small" onclick="clearChat()">Clear</button>
+        </div>
+      </div>
+      <div class="messages" id="messages" aria-live="polite"></div>
+      <div class="chat-input">
+        <input id="chat-input" placeholder="Type a message..." onkeydown="if(event.key==='Enter') sendMessage()" />
+        <button class="btn" onclick="sendMessage()">Send</button>
+      </div>
+    </section>
+
+    <section id="more" style="display:none;padding:16px">
+      <h3>More</h3>
+      <p style="color:var(--muted)">Place for extra tabs, settings, logs and export functions.</p>
+      <button class="pill" onclick="showToast('Export PDF - not implemented')">Export Report</button>
+    </section>
+
+    <footer>Built for mobile. Replace <code>/api/chat</code> with your backend chat endpoint.</footer>
   </div>
 
+  <script>
+    // --- Basic app state ---
+    const state = { tab: 'home', student: {name:'A. B. Student', grade:'10', section:'A', roll:'12', initials:'AB'} };
+
+    function switchTab(tab){
+      state.tab = tab;
+      document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+      document.getElementById('tab-'+tab).classList.add('active');
+      // sections
+      document.getElementById('home').style.display = tab==='home'? 'block':'none';
+      document.getElementById('chat').classList.toggle('active', tab==='chat');
+      document.getElementById('more').style.display = tab==='more'? 'block':'none';
+    }
+
+    function renderProfile(){
+      const s = state.student;
+      document.getElementById('student-name').textContent = s.name;
+      document.getElementById('student-desc').textContent = `Grade ${s.grade} • Section ${s.section} • Roll #${s.roll}`;
+      document.getElementById('avatar').textContent = s.initials;
+    }
+
+    function showToast(msg){
+      alert(msg);
+    }
+
+    // --- Chat logic ---
+    const messagesEl = document.getElementById('messages');
+
+    function addMessage(text, who='ai'){
+      const el = document.createElement('div');
+      el.className = 'msg '+(who==='user'?'user':'ai');
+      el.textContent = text;
+      messagesEl.appendChild(el);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    // Load saved chat from localStorage
+    function loadChat(){
+      const data = localStorage.getItem('chat_history');
+      if(!data) return;
+      try{const arr = JSON.parse(data); arr.forEach(m=>addMessage(m.text,m.who));}catch(e){console.warn('invalid chat data')}
+    }
+
+    function saveChat(){
+      const arr = Array.from(messagesEl.children).map(el=>({text:el.textContent, who: el.classList.contains('user')?'user':'ai'}));
+      localStorage.setItem('chat_history', JSON.stringify(arr));
+    }
+
+    async function sendMessage(){
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if(!text) return;
+      addMessage(text,'user');
+      input.value = '';
+      saveChat();
+
+      // Show a typing placeholder
+      const placeholder = document.createElement('div');
+      placeholder.className = 'msg ai';
+      placeholder.textContent = 'Thinking...';
+      messagesEl.appendChild(placeholder);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+
+      try{
+        // === IMPORTANT ===
+        // Replace the endpoint below with your server endpoint which calls OpenAI/ChatGPT API securely.
+        // Example server contract (POST /api/chat): { message: 'user message' } -> { reply: 'AI reply' }
+        const res = await fetch('/api/chat', {
+          method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({message:text})
+        });
+        let data;
+        if(res.ok) data = await res.json(); else throw new Error('server error');
+
+        // Expecting { reply: '...' }
+        placeholder.textContent = data.reply || '[no response]';
+      }catch(err){
+        console.error(err);
+        placeholder.textContent = 'Error: could not reach chat endpoint.';
+      }
+      saveChat();
+    }
+
+    function clearChat(){
+      messagesEl.innerHTML = '';
+      localStorage.removeItem('chat_history');
+    }
+
+    function openSettings(){
+      showToast('Settings panel not implemented yet.');
+    }
+
+    // Initialize
+    renderProfile();
+    loadChat();
+
+    // expose a tiny API for later command injection from server
+    window._app = {
+      setStudent(data){ state.student = {...state.student, ...data}; renderProfile(); },
+      addMessage
+    };
+  </script>
 </body>
 </html>
